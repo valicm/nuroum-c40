@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nuroum C40
+GenericName=Camera Settings
+Comment=Preview and configure the Nuroum C40 conference camera
+Exec=nuroum-c40
+Icon=camera-web
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=webcam;camera;framing;nuroum;
+StartupWMClass=io.github.valicm.NuroumC40

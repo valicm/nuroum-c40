@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs after the nuroum-c40 .deb is removed or upgraded (postrm), and as the
+# .rpm's %postun. It makes udev reload its rules, so that it stops applying a
+# removed rule, and re-applies them to the hidraw nodes; a camera that is plugged
+# in keeps its access until it is unplugged. Failures are ignored, as in postinst.
+#
+# Arguments: the .deb passes "remove" when the package goes (and others such as
+# "upgrade" or "purge"), the .rpm the number of copies left (0 when it goes).
+set -u
+
+if command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload-rules >/dev/null 2>&1 || :
+    udevadm trigger --subsystem-match=hidraw --action=change >/dev/null 2>&1 || :
+fi
+
+case "${1:-}" in
+    remove | 0)
+        cat <<'EOF'
+nuroum-c40: if you enabled the background service, disable it as your own user:
+    systemctl --user disable --now nuroum-c40-daemon.service
+EOF
+        ;;
+esac
+exit 0

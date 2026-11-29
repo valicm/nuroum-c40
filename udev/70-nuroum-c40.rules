@@ -1,0 +1,3 @@
+# Nuroum C40 (AuditoryWorks 0627:a6bf): let the logged-in user talk to the
+# vendor HID control channel, like uvcvideo already allows for /dev/video*.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0627", ATTRS{idProduct}=="a6bf", TAG+="uaccess"

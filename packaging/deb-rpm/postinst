@@ -1,0 +1,43 @@
+#!/bin/sh
+# Runs after the nuroum-c40 .deb is installed or upgraded (postinst), and as the
+# .rpm's %post. It makes udev load the package's rule and apply it to the hidraw
+# nodes that exist now. Failures are ignored: in a container or a chroot udev
+# isn't running, and the package must install there too.
+#
+# It doesn't enable the background service: that is each user's choice, and a
+# user service can't be enabled from here. It says how instead.
+#
+# Arguments: the .deb passes "configure" and the version it replaces (none on a
+# first install), the .rpm the number of copies installed now (1 on a first
+# install).
+set -u
+
+if command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload-rules >/dev/null 2>&1 || :
+    udevadm trigger --subsystem-match=hidraw --action=change >/dev/null 2>&1 || :
+fi
+
+case "${1:-}" in
+    configure) if [ -n "${2:-}" ]; then first=false; else first=true; fi ;;
+    1) first=true ;;
+    [0-9]*) first=false ;;
+    *) exit 0 ;;
+esac
+
+if $first; then
+    cat <<'EOF'
+nuroum-c40: next, as your own user (not with sudo):
+  - unplug the camera and plug it back in, so that the udev rule gives you
+    access to its controls
+  - to apply your start-up profile at login and whenever the camera connects,
+    enable the background service:
+        systemctl --user enable --now nuroum-c40-daemon.service
+EOF
+else
+    cat <<'EOF'
+nuroum-c40: reopen the app if it is open. If you use the background service,
+restart it as your own user:
+    systemctl --user daemon-reload && systemctl --user try-restart nuroum-c40-daemon.service
+EOF
+fi
+exit 0

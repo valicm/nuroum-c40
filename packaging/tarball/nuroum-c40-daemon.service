@@ -1,0 +1,18 @@
+# The background service of the release tarball: c40ctl in /usr/local/bin.
+# install.sh puts it in /usr/local/lib/systemd/user/ (pointing ExecStart at
+# another --prefix if given) and leaves it off; each user enables it with:
+# systemctl --user enable --now nuroum-c40-daemon.service
+# packaging/nuroum-c40-daemon.service is the one for `cargo install` builds,
+# packaging/deb-rpm/nuroum-c40-daemon.service the .deb's and the .rpm's. The
+# three differ only in these comments and ExecStart.
+[Unit]
+Description=Nuroum C40: apply start-up profile when the camera connects
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/local/bin/c40ctl daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

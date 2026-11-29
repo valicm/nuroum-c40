@@ -1,0 +1,16 @@
+# The background service for a `cargo install` build: c40ctl in ~/.cargo/bin.
+# Copy it to ~/.config/systemd/user/ (see README, "Building from source").
+# The .deb and the .rpm install packaging/deb-rpm/nuroum-c40-daemon.service
+# (/usr/bin), the release tarball packaging/tarball/nuroum-c40-daemon.service
+# (/usr/local/bin). The three differ only in these comments and ExecStart.
+[Unit]
+Description=Nuroum C40: apply start-up profile when the camera connects
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.cargo/bin/c40ctl daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
